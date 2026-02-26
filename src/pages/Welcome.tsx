@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Pill, ShieldCheck, BarChart3, BrainCircuit, ArrowRight } from "lucide-react";
+import { FaArchive } from "react-icons/fa";
 
 const features = [
   {
@@ -29,50 +30,44 @@ export default function Welcome() {
   return (
     <div className="min-h-screen bg-background">
       {/* Nav */}
-      <nav className="flex items-center justify-between px-6 lg:px-12 py-4 border-b bg-card/80 backdrop-blur-sm sticky top-0 z-30">
+      <nav className="flex items-center justify-between px-4 lg:px-10 py-4 bg-[#2A5C82] backdrop-blur-sm sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center">
-            <Pill className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <span className="font-display font-bold text-lg text-foreground">MedStock AI</span>
+          <FaArchive size={30} color="white" />
+          <span className="font-display font-bold text-xl text-white">MedStock AI</span>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="text-white">
             <Link to="/login">Login</Link>
           </Button>
-          <Button asChild>
-            <Link to="/signup">Request Access</Link>
+          <Button asChild className="rounded-full bg-white text-[#2A5C82] font-semibold">
+            <Link to="/signup">Sign Up</Link>
           </Button>
         </div>
       </nav>
 
       {/* Hero */}
-      <section className="gradient-hero text-primary-foreground">
-        <div className="max-w-6xl mx-auto px-6 lg:px-12 py-20 lg:py-32">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/20 text-primary-foreground/80 text-xs font-medium mb-6">
+      <section className="bg-gradient-to-b from-[#2A5C82] to-[#1E4461] text-primary-foreground">
+        <div className="flex items-center justify-center py-20">
+          <div className="max-w-2xl text-center">
+            {/* <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/20 text-primary-foreground/80 text-xs font-medium mb-6">
               <BrainCircuit className="w-3.5 h-3.5" />
               AI-Powered Pharmacy Management
-            </div>
-            <h1 className="font-display text-4xl lg:text-6xl font-extrabold leading-tight mb-6">
-              Smarter inventory
-              <br />
-              for modern pharmacies
+            </div> */}
+            <h1 className="font-display text-4xl font-extrabold leading-tight mb-6">
+              Pharmacy Inventory Management
             </h1>
             <p className="text-lg lg:text-xl text-primary-foreground/70 mb-10 max-w-lg">
-              MedStock AI helps pharmacies and clinics manage medicines, prevent stockouts, and forecast demand — all in one platform.
+              Streamline your pharmacy operations with AI-
+              powered stock management, demand forecasting,
+              and real-time alerts.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <Button variant="hero" size="xl" asChild>
-                <Link to="/signup">
-                  Request Access
-                  <ArrowRight className="w-5 h-5" />
-                </Link>
-              </Button>
-              <Button variant="outline" size="xl" className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
-                <Link to="/login">Login</Link>
-              </Button>
-            </div>
+            {/* <div className="flex flex-wrap gap-4"> */}
+            <Button size="xl" asChild className="w-[320px] bg-white text-[#2A5C82]">
+              <Link to="/signup">
+                Get Started
+              </Link>
+            </Button>
+            {/* </div> */}
           </div>
         </div>
       </section>
