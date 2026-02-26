@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Search, ArrowUpDown, Package } from "lucide-react";
 import AddMedicineDialog from "@/components/medicines/AddMedicineDialog";
+import StockDialog from "@/components/inventory/StockDialog";
 
 const mockMedicines = [
   { id: 1, name: "Paracetamol 500mg", category: "Analgesic", batch: "PAR-2026-012", quantity: 245, expiry: "2027-06-15", status: "approved" },
@@ -21,12 +22,21 @@ export default function Inventory() {
   const role = (searchParams.get("role") as "staff" | "manager") || "staff";
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [stockDialog, setStockDialog] = useState<{
+    open: boolean;
+    type: "in" | "out";
+    medicine: (typeof mockMedicines)[0] | null;
+  }>({ open: false, type: "in", medicine: null });
 
   const filtered = mockMedicines.filter(
     (m) =>
       m.name.toLowerCase().includes(search.toLowerCase()) ||
       m.category.toLowerCase().includes(search.toLowerCase())
   );
+
+  const openStock = (med: (typeof mockMedicines)[0], type: "in" | "out") => {
+    setStockDialog({ open: true, type, medicine: med });
+  };
 
   return (
     <DashboardLayout role={role}>
@@ -59,11 +69,11 @@ export default function Inventory() {
                 <tr className="border-b bg-muted/30">
                   <th className="text-left p-4 font-medium text-muted-foreground">Medicine</th>
                   <th className="text-left p-4 font-medium text-muted-foreground">Category</th>
-                  <th className="text-left p-4 font-medium text-muted-foreground">Batch</th>
+                  <th className="text-left p-4 font-medium text-muted-foreground hidden sm:table-cell">Batch</th>
                   <th className="text-left p-4 font-medium text-muted-foreground">
                     <span className="inline-flex items-center gap-1">Qty <ArrowUpDown className="w-3 h-3" /></span>
                   </th>
-                  <th className="text-left p-4 font-medium text-muted-foreground">Expiry</th>
+                  <th className="text-left p-4 font-medium text-muted-foreground hidden md:table-cell">Expiry</th>
                   <th className="text-left p-4 font-medium text-muted-foreground">Actions</th>
                 </tr>
               </thead>
@@ -74,17 +84,17 @@ export default function Inventory() {
                     <td className="p-4">
                       <Badge variant="secondary">{med.category}</Badge>
                     </td>
-                    <td className="p-4 text-muted-foreground font-mono text-xs">{med.batch}</td>
+                    <td className="p-4 text-muted-foreground font-mono text-xs hidden sm:table-cell">{med.batch}</td>
                     <td className="p-4">
                       <span className={med.quantity < 15 ? "text-destructive font-semibold" : "text-foreground"}>
                         {med.quantity}
                       </span>
                     </td>
-                    <td className="p-4 text-muted-foreground">{med.expiry}</td>
+                    <td className="p-4 text-muted-foreground hidden md:table-cell">{med.expiry}</td>
                     <td className="p-4">
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm">Stock In</Button>
-                        <Button variant="outline" size="sm">Stock Out</Button>
+                        <Button variant="outline" size="sm" onClick={() => openStock(med, "in")}>Stock In</Button>
+                        <Button variant="outline" size="sm" onClick={() => openStock(med, "out")}>Stock Out</Button>
                       </div>
                     </td>
                   </tr>
@@ -104,6 +114,15 @@ export default function Inventory() {
       </div>
 
       <AddMedicineDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      {stockDialog.medicine && (
+        <StockDialog
+          open={stockDialog.open}
+          onOpenChange={(open) => setStockDialog((s) => ({ ...s, open }))}
+          type={stockDialog.type}
+          medicineName={stockDialog.medicine.name}
+          currentStock={stockDialog.medicine.quantity}
+        />
+      )}
     </DashboardLayout>
   );
 }

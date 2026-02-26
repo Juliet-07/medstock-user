@@ -54,7 +54,7 @@ export default function Analytics() {
                     <XAxis type="number" tick={{ fontSize: 12 }} />
                     <YAxis dataKey="name" type="category" width={140} tick={{ fontSize: 12 }} />
                     <Tooltip />
-                    <Bar dataKey="usage" fill="hsl(162, 63%, 30%)" radius={[0, 6, 6, 0]} />
+                    <Bar dataKey="usage" fill="hsl(204, 51%, 34%)" radius={[0, 6, 6, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
