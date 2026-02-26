@@ -87,13 +87,13 @@ export default function Forecast() {
                   <XAxis dataKey="day" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="predicted" stroke="hsl(162, 63%, 30%)" strokeWidth={2} dot={{ fill: "hsl(162, 63%, 30%)" }} />
+                  <Line type="monotone" dataKey="predicted" stroke="hsl(204, 51%, 34%)" strokeWidth={2} dot={{ fill: "hsl(204, 51%, 34%)" }} />
                   <Line type="monotone" dataKey="actual" stroke="hsl(38, 92%, 50%)" strokeWidth={2} dot={{ fill: "hsl(38, 92%, 50%)" }} connectNulls={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
             <p className="text-xs text-muted-foreground mt-3">
-              Green = predicted demand · Orange = actual (historical). AI predictions are based on historical usage patterns.
+              Blue = predicted demand · Orange = actual (historical). AI predictions are based on historical usage patterns.
             </p>
           </div>
         ) : (
