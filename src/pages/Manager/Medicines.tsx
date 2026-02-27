@@ -5,8 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, ArrowUpDown, Package, Pill } from "lucide-react";
+import { Search, ArrowUpDown, Package, Pill, History } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import StockMovementsDialog from "@/components/inventory/StockMovementsDialog";
 
 interface Medicine {
   id: string;
@@ -23,6 +24,7 @@ interface Medicine {
 
 export default function ManagerMedicines() {
   const [search, setSearch] = useState("");
+  const [movementsDialog, setMovementsDialog] = useState<{ open: boolean; medicine: Medicine | null }>({ open: false, medicine: null });
 
   const { data: medicines = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["manager-medicines"],
@@ -107,7 +109,8 @@ export default function ManagerMedicines() {
                     <th className="text-left p-4 font-medium text-muted-foreground hidden sm:table-cell">Price</th>
                     <th className="text-left p-4 font-medium text-muted-foreground hidden lg:table-cell">Manufacturer</th>
                     <th className="text-left p-4 font-medium text-muted-foreground hidden md:table-cell">Expiry</th>
-                    <th className="text-left p-4 font-medium text-muted-foreground">Status</th>
+                     <th className="text-left p-4 font-medium text-muted-foreground">Status</th>
+                     <th className="text-left p-4 font-medium text-muted-foreground">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -132,11 +135,16 @@ export default function ManagerMedicines() {
                       <td className="p-4 text-muted-foreground text-xs hidden lg:table-cell">{med.manufacturer || "—"}</td>
                       <td className="p-4 text-muted-foreground hidden md:table-cell">{formatDate(med.expiryDate)}</td>
                       <td className="p-4">{getStockBadge(med.currentStock)}</td>
+                      <td className="p-4">
+                        <Button variant="ghost" size="sm" onClick={() => setMovementsDialog({ open: true, medicine: med })}>
+                          <History className="w-3.5 h-3.5 mr-1" /> Movements
+                        </Button>
+                      </td>
                     </tr>
                   ))}
                   {filtered.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="p-12 text-center text-muted-foreground">
+                      <td colSpan={9} className="p-12 text-center text-muted-foreground">
                         <Package className="w-8 h-8 mx-auto mb-2 opacity-40" />
                         No medicines found
                       </td>
@@ -148,6 +156,14 @@ export default function ManagerMedicines() {
           </div>
         </div>
       </div>
+      {/* Stock Movements Dialog */}
+      <StockMovementsDialog
+        open={movementsDialog.open}
+        onOpenChange={(open) => setMovementsDialog((s) => ({ ...s, open }))}
+        medicineId={movementsDialog.medicine?.id ?? null}
+        medicineName={movementsDialog.medicine?.name ?? ""}
+        basePath="/manager"
+      />
     </ManagerDashboardLayout>
   );
 }

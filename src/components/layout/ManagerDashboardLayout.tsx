@@ -27,7 +27,6 @@ interface NavItem {
 const navItems: NavItem[] = [
     { label: "Dashboard", path: "/manager/dashboard", icon: LayoutDashboard },
     { label: "Medicines", path: "/manager/medicines", icon: Pill },
-    { label: "Stock Movements", path: "/manager/stock-movements", icon: ArrowDownUp },
     { label: "Pending Approvals", path: "/manager/pending", icon: ClipboardCheck },
     { label: "Alerts", path: "/manager/alerts", icon: AlertTriangle },
     { label: "Analytics", path: "/manager/analytics", icon: BarChart3 },
