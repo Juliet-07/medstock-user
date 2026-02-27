@@ -21,6 +21,8 @@ import Analytics from "./pages/Manager/Analytics";
 import Forecast from "./pages/Manager/Forecast";
 import StaffManagement from "./pages/Manager/StaffManagement";
 import ManagerAlerts from "./pages/Manager/Alerts";
+import ManagerMedicines from "./pages/Manager/Medicines";
+import StockMovements from "./pages/Manager/StockMovements";
 
 import NotFound from "./pages/NotFound";
 
@@ -50,6 +52,8 @@ const App = () => (
               <Route path="/manager/forecast" element={<Forecast />} />
               <Route path="/manager/staff" element={<StaffManagement />} />
               <Route path="/manager/alerts" element={<ManagerAlerts />} />
+              <Route path="/manager/medicines" element={<ManagerMedicines />} />
+              <Route path="/manager/stock-movements" element={<StockMovements />} />
             </Route>
 
             {/* STAFF ROUTES */}
