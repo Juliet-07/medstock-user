@@ -13,7 +13,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Plus, Search, ArrowUpDown, Package } from "lucide-react";
+import { Plus, Search, ArrowUpDown, Package, History } from "lucide-react";
+import StockMovementsDialog from "@/components/inventory/StockMovementsDialog";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
 
@@ -58,6 +59,9 @@ export default function Inventory() {
   const [stockLoading, setStockLoading] = useState(false);
   const [stockQuantity, setStockQuantity] = useState("");
   const [stockNote, setStockNote] = useState("");
+
+  // --- Movements Dialog state ---
+  const [movementsDialog, setMovementsDialog] = useState<{ open: boolean; medicine: Medicine | null }>({ open: false, medicine: null });
 
   // --- Fetch medicines ---
   const getMedicines = async () => {
@@ -227,6 +231,9 @@ export default function Inventory() {
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" onClick={() => openStock(med, "in")}>Stock In</Button>
                           <Button variant="outline" size="sm" onClick={() => openStock(med, "out")}>Stock Out</Button>
+                          <Button variant="ghost" size="sm" onClick={() => setMovementsDialog({ open: true, medicine: med })}>
+                            <History className="w-3.5 h-3.5" />
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -348,6 +355,14 @@ export default function Inventory() {
           </form>
         </DialogContent>
       </Dialog>
+      {/* Stock Movements Dialog */}
+      <StockMovementsDialog
+        open={movementsDialog.open}
+        onOpenChange={(open) => setMovementsDialog((s) => ({ ...s, open }))}
+        medicineId={movementsDialog.medicine?.id ?? null}
+        medicineName={movementsDialog.medicine?.name ?? ""}
+        basePath="/staff"
+      />
     </StaffDashboardLayout>
   );
 }
