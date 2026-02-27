@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import ManagerDashboardLayout from "@/components/layout/ManagerDashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -31,7 +31,7 @@ export default function Forecast() {
   };
 
   return (
-    <DashboardLayout role={role}>
+    <ManagerDashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">AI Demand Forecast</h1>
@@ -103,6 +103,6 @@ export default function Forecast() {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </ManagerDashboardLayout>
   );
 }

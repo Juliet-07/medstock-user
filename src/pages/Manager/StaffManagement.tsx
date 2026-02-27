@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import ManagerDashboardLayout from "@/components/layout/ManagerDashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,7 +48,7 @@ export default function StaffManagement() {
   };
 
   return (
-    <DashboardLayout role={role}>
+    <ManagerDashboardLayout>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -125,6 +125,6 @@ export default function StaffManagement() {
           </form>
         </DialogContent>
       </Dialog>
-    </DashboardLayout>
+    </ManagerDashboardLayout>
   );
 }

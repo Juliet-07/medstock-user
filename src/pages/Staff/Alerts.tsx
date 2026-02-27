@@ -1,5 +1,4 @@
-import { useSearchParams } from "react-router-dom";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import StaffDashboardLayout from "@/components/layout/StaffDashboardLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle, PackageX, Clock } from "lucide-react";
 
@@ -14,12 +13,9 @@ const lowStockAlerts = [
   { name: "Salbutamol Inhaler", batch: "SAL-2026-007", current: 3, threshold: 10 },
 ];
 
-export default function Alerts() {
-  const [searchParams] = useSearchParams();
-  const role = (searchParams.get("role") as "staff" | "manager") || "staff";
-
+export default function StaffAlerts() {
   return (
-    <DashboardLayout role={role}>
+    <StaffDashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">Alerts</h1>
@@ -40,19 +36,14 @@ export default function Alerts() {
 
           <TabsContent value="expiry" className="mt-4 space-y-3">
             {expiryAlerts.map((alert) => (
-              <div
-                key={alert.batch}
-                className="bg-card rounded-xl border shadow-card p-5 flex items-center justify-between"
-              >
+              <div key={alert.batch} className="bg-card rounded-xl border shadow-card p-5 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5 text-warning" />
                   </div>
                   <div>
                     <p className="font-medium text-foreground">{alert.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Batch: {alert.batch} · Expires: {alert.expiry}
-                    </p>
+                    <p className="text-xs text-muted-foreground">Batch: {alert.batch} · Expires: {alert.expiry}</p>
                   </div>
                 </div>
                 <span className={`text-sm font-bold ${alert.daysLeft <= 10 ? "text-destructive" : "text-warning"}`}>
@@ -64,29 +55,22 @@ export default function Alerts() {
 
           <TabsContent value="lowstock" className="mt-4 space-y-3">
             {lowStockAlerts.map((alert) => (
-              <div
-                key={alert.batch}
-                className="bg-card rounded-xl border shadow-card p-5 flex items-center justify-between"
-              >
+              <div key={alert.batch} className="bg-card rounded-xl border shadow-card p-5 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center shrink-0">
                     <PackageX className="w-5 h-5 text-destructive" />
                   </div>
                   <div>
                     <p className="font-medium text-foreground">{alert.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Batch: {alert.batch} · Threshold: {alert.threshold}
-                    </p>
+                    <p className="text-xs text-muted-foreground">Batch: {alert.batch} · Threshold: {alert.threshold}</p>
                   </div>
                 </div>
-                <span className="text-sm font-bold text-destructive">
-                  {alert.current} left
-                </span>
+                <span className="text-sm font-bold text-destructive">{alert.current} left</span>
               </div>
             ))}
           </TabsContent>
         </Tabs>
       </div>
-    </DashboardLayout>
+    </StaffDashboardLayout>
   );
 }

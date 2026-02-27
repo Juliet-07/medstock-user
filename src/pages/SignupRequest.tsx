@@ -1,21 +1,65 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pill, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SignupRequest() {
-  const [submitted, setSubmitted] = useState(false);
+  const apiURL = import.meta.env.VITE_REACT_APP_BASE_URL;
+  const { toast } = useToast();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const initialValues = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    pharmacyName: "",
+    pharmacyLocation: "",
+    pharmacyContactEmail: "",
+    pharmacyContactPhone: "",
+  };
+
+  const [register, setRegister] = useState(initialValues);
+  const { firstName, lastName, email, pharmacyName, pharmacyContactEmail, pharmacyContactPhone, pharmacyLocation } = register;
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setRegister((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSendRequest = (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setSubmitted(true);
-      setLoading(false);
-    }, 1000);
+
+    axios
+      .post(`${apiURL}/auth/manager/register`, register)
+      .then((response) => {
+        if (response.status === 201) {
+          toast({
+            variant: "default",
+            title: "Registration Successful!",
+            description: "Your request has been sent, waiting for approval.",
+          });
+          setRegister(initialValues);
+          setSubmitted(true);
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        toast({
+          variant: "destructive",
+          title: "Registration Failed",
+          description: "There was an error submitting your request. Please try again.",
+        });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   if (submitted) {
@@ -48,9 +92,7 @@ export default function SignupRequest() {
           <div className="w-14 h-14 rounded-xl gradient-primary flex items-center justify-center mb-8">
             <Pill className="w-7 h-7 text-primary-foreground" />
           </div>
-          <h1 className="font-display text-4xl font-extrabold mb-4">
-            Join MedStock AI
-          </h1>
+          <h1 className="font-display text-4xl font-extrabold mb-4">Join MedStock AI</h1>
           <p className="text-primary-foreground/60 text-lg">
             Submit your pharmacy details to get started. Our team will review and approve your request.
           </p>
@@ -68,32 +110,33 @@ export default function SignupRequest() {
             Back to home
           </Link>
 
-          <h2 className="font-display text-2xl font-bold text-foreground mb-2">Request Access</h2>
+          <h2 className="font-display text-2xl font-bold text-foreground mb-2">Manager Registration</h2>
           <p className="text-muted-foreground text-sm mb-8">
             Fill in your pharmacy and manager details below.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          {/* ✅ Using native onSubmit — no react-hook-form wrapper */}
+          <form onSubmit={handleSendRequest} className="space-y-6">
             <div>
               <h3 className="font-display font-semibold text-sm text-foreground mb-3">Pharmacy Details</h3>
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="pharmacyName">Pharmacy Name *</Label>
-                  <Input id="pharmacyName" placeholder="PharmaCare Plus" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="location">Location *</Label>
-                  <Input id="location" placeholder="123 Medical Ave, City" required />
+                  <Input id="pharmacyName" placeholder="PharmaCare Plus" name="pharmacyName" value={pharmacyName} onChange={handleChange} required />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label htmlFor="contactEmail">Contact Email *</Label>
-                    <Input id="contactEmail" type="email" placeholder="info@pharmacy.com" required />
+                    <Label htmlFor="pharmacyContactEmail">Contact Email *</Label>
+                    <Input id="pharmacyContactEmail" type="email" placeholder="info@pharmacy.com" name="pharmacyContactEmail" value={pharmacyContactEmail} onChange={handleChange} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="contactPhone">Contact Phone *</Label>
-                    <Input id="contactPhone" type="tel" placeholder="+1 234 567 890" required />
+                    <Label htmlFor="pharmacyContactPhone">Contact Phone *</Label>
+                    <Input id="pharmacyContactPhone" type="tel" placeholder="+1 234 567 890" name="pharmacyContactPhone" value={pharmacyContactPhone} onChange={handleChange} required />
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pharmacyLocation">Location *</Label>
+                  <Input id="pharmacyLocation" placeholder="123 Medical Ave, City" name="pharmacyLocation" value={pharmacyLocation} onChange={handleChange} required />
                 </div>
               </div>
             </div>
@@ -101,19 +144,19 @@ export default function SignupRequest() {
             <div className="border-t pt-6">
               <h3 className="font-display font-semibold text-sm text-foreground mb-3">Manager Details</h3>
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="managerName">Full Name *</Label>
-                  <Input id="managerName" placeholder="Jane Smith" required />
-                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label htmlFor="managerEmail">Email *</Label>
-                    <Input id="managerEmail" type="email" placeholder="jane@pharmacy.com" required />
+                    <Label htmlFor="firstName">First Name *</Label> {/* ✅ fixed duplicate id */}
+                    <Input id="firstName" placeholder="Jane" name="firstName" value={firstName} onChange={handleChange} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="managerPhone">Phone *</Label>
-                    <Input id="managerPhone" type="tel" placeholder="+1 234 567 890" required />
+                    <Label htmlFor="lastName">Last Name *</Label> {/* ✅ fixed duplicate id */}
+                    <Input id="lastName" placeholder="Smith" name="lastName" value={lastName} onChange={handleChange} required />
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email *</Label>
+                  <Input id="email" type="email" placeholder="jane@pharmacy.com" name="email" value={email} onChange={handleChange} required />
                 </div>
               </div>
             </div>

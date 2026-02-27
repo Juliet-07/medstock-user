@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import ManagerDashboardLayout from "@/components/layout/ManagerDashboardLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -25,7 +25,7 @@ export default function Analytics() {
   const role = (searchParams.get("role") as "staff" | "manager") || "manager";
 
   return (
-    <DashboardLayout role={role}>
+    <ManagerDashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">Analytics</h1>
@@ -79,6 +79,6 @@ export default function Analytics() {
           </TabsContent>
         </Tabs>
       </div>
-    </DashboardLayout>
+    </ManagerDashboardLayout>
   );
 }

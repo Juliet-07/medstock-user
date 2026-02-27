@@ -1,62 +1,67 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios"
+import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pill, ArrowLeft } from "lucide-react";
 import { FaArchive } from "react-icons/fa";
 import { useToast } from "@/hooks/use-toast";
+import { getDashboardPath } from "@/components/routes/ProtectedRoute";
 
-const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL || "";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const apiURL = import.meta.env.VITE_REACT_APP_BASE_URL;
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const [loginDetails, setLoginDetails] = useState({
+    email: "",
+    password: "",
+  });
+
+
+  const { email, password } = loginDetails;
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setLoginDetails((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const onSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const res = await fetch(`${BASE_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      const response = await axios.post(`${apiURL}/auth/login`, loginDetails);
 
-      if (!res.ok) {
-        const error = await res.json().catch(() => ({}));
-        throw new Error(error.message || "Invalid credentials");
-      }
+      const accessToken = response.data.access_token;
+      const user = response.data.user;
 
-      const data = await res.json();
-      const role = data.role as "staff" | "manager";
-
-      // Store token/user data for session
-      localStorage.setItem("medstock_token", data.token || "");
-      localStorage.setItem("medstock_role", role);
-      localStorage.setItem("medstock_user", JSON.stringify(data));
-
-      navigate(`/dashboard?role=${role}`);
-    } catch (err: any) {
+      login(accessToken, user);
+      navigate(getDashboardPath(user.role), { replace: true });
+    } catch (error) {
+      console.error(error);
       toast({
-        title: "Login failed",
-        description: err.message || "Please check your credentials and try again.",
         variant: "destructive",
+        title: "Login failed",
+        description: "Please check your credentials.",
       });
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left panel */}
       <div className="hidden lg:flex lg:w-1/2 gradient-hero items-center justify-center p-12">
-        <div className="max-w-md text-primary-foreground">
+        <div className="max-w-md text-primary-foreground flex flex-col items-center justify-center text-center">
           <div className="w-14 h-14 rounded-xl bg-primary-foreground/10 flex items-center justify-center mb-8">
             <FaArchive className="w-7 h-7 text-primary-foreground" />
           </div>
@@ -92,7 +97,7 @@ export default function Login() {
             Enter your credentials to access your pharmacy dashboard.
           </p>
 
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={onSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -100,7 +105,8 @@ export default function Login() {
                 type="email"
                 placeholder="you@pharmacy.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                name="email"
+                onChange={handleChange}
                 required
               />
             </div>
@@ -111,7 +117,8 @@ export default function Login() {
                 type="password"
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                name="password"
+                onChange={handleChange}
                 required
               />
             </div>
@@ -121,9 +128,9 @@ export default function Login() {
           </form>
 
           <p className="text-sm text-muted-foreground text-center mt-6">
-            Don't have access?{" "}
+            Don't have account?{" "}
             <Link to="/signup" className="text-primary font-medium hover:underline">
-              Request access
+              Register
             </Link>
           </p>
         </div>

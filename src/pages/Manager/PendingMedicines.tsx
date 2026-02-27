@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import ManagerDashboardLayout from "@/components/layout/ManagerDashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, X, Eye } from "lucide-react";
@@ -45,7 +45,7 @@ export default function PendingMedicines() {
   const pending = medicines.filter((m) => m.status === "pending");
 
   return (
-    <DashboardLayout role={role}>
+    <ManagerDashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">Pending Approvals</h1>
@@ -117,6 +117,6 @@ export default function PendingMedicines() {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </ManagerDashboardLayout>
   );
 }

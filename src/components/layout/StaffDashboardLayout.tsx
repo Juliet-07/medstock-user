@@ -15,44 +15,31 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 interface NavItem {
   label: string;
   path: string;
   icon: React.ElementType;
-  managerOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { label: "Inventory", path: "/inventory", icon: Pill },
-  { label: "Pending Approvals", path: "/pending", icon: ClipboardCheck, managerOnly: true },
-  { label: "Alerts", path: "/alerts", icon: AlertTriangle },
-  { label: "Analytics", path: "/analytics", icon: BarChart3, managerOnly: true },
-  { label: "AI Forecast", path: "/forecast", icon: BrainCircuit, managerOnly: true },
-  { label: "Staff", path: "/staff", icon: Users, managerOnly: true },
+  { label: "Dashboard", path: "/staff/dashboard", icon: LayoutDashboard },
+  { label: "Inventory", path: "/staff/inventory", icon: Pill },
+  { label: "Alerts", path: "/staff/alerts", icon: AlertTriangle },
 ];
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  role: "staff" | "manager";
-  pharmacyName?: string;
-  userName?: string;
 }
 
-export default function DashboardLayout({
+export default function StaffDashboardLayout({
   children,
-  role,
-  pharmacyName = "PharmaCare Plus",
-  userName = "John Doe",
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-
-  const filteredNav = navItems.filter(
-    (item) => !item.managerOnly || role === "manager"
-  );
+  const { user, logout } = useAuth();
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -77,7 +64,7 @@ export default function DashboardLayout({
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="font-display font-bold text-sm truncate text-sidebar-foreground">MedStock AI</h2>
-            <p className="text-xs text-sidebar-foreground/60 truncate">{pharmacyName}</p>
+            <p className="text-xs text-sidebar-foreground/60 truncate">  {user?.pharmacy?.name ?? "PharmaCare Plus"}</p>
           </div>
           <Button
             variant="ghost"
@@ -90,7 +77,7 @@ export default function DashboardLayout({
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {filteredNav.map((item) => {
+          {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
               <Link
@@ -115,17 +102,22 @@ export default function DashboardLayout({
         <div className="p-3 border-t border-sidebar-border">
           <div className="flex items-center gap-3 px-3 py-2 mb-2">
             <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-xs font-bold">
-              {userName.split(" ").map((n) => n[0]).join("")}
+              {user ? `${user.firstName[0]}${user.lastName[0]}` : "?"}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate text-sidebar-foreground">{userName}</p>
-              <p className="text-xs capitalize text-sidebar-foreground/60">{role}</p>
+              <p className="text-sm font-medium truncate text-sidebar-foreground"> {user ? `${user.firstName} ${user.lastName}` : "Unknown"}</p>
+              <p className="text-xs capitalize text-sidebar-foreground/60">
+                {user?.role?.toLowerCase() ?? "Staff"}
+              </p>
             </div>
           </div>
           <Button
             variant="ghost"
             className="w-full justify-start text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            onClick={() => navigate("/")}
+            onClick={() => {
+              logout();
+              navigate("/login");
+            }}
           >
             <LogOut className="w-4 h-4 mr-2" />
             Sign out
@@ -145,9 +137,9 @@ export default function DashboardLayout({
             <Menu className="w-5 h-5" />
           </Button>
           <div className="flex-1" />
-          <span className="text-xs font-medium text-muted-foreground bg-accent px-3 py-1.5 rounded-full capitalize">
+          {/* <span className="text-xs font-medium text-muted-foreground bg-accent px-3 py-1.5 rounded-full capitalize">
             {role}
-          </span>
+          </span> */}
         </header>
         <main className="flex-1 p-4 lg:p-6 overflow-y-auto">
           {children}
