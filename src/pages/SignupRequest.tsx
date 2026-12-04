@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import AuthShell from "@/components/auth/AuthShell";
 import TrialTimeline from "@/components/auth/TrialTimeline";
 import { usePlans } from "@/components/landing/usePlans";
+import { trialSummary } from "@/components/landing/plans";
 import { parseApiError } from "@/lib/apiError";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,7 @@ const initialValues = {
 export default function SignupRequest() {
   const apiURL = import.meta.env.VITE_REACT_APP_BASE_URL;
   const [params] = useSearchParams();
-  const { plans, live } = usePlans();
+  const { plans } = usePlans();
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -49,8 +50,7 @@ export default function SignupRequest() {
     try {
       await axios.post(`${apiURL}/auth/manager/register`, {
         ...form,
-        // The built-in fallback plans have no real ids, so only send a choice when the plans came from the API.
-        ...(live && chosenPlan ? { intendedPlanId: chosenPlan.id } : {}),
+        ...(chosenPlan ? { intendedPlanId: chosenPlan.id } : {}),
       });
       setSubmitted(true);
     } catch (err) {
@@ -75,10 +75,21 @@ export default function SignupRequest() {
             Request received
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Our team will review your pharmacy details and email{" "}
-            <strong className="text-foreground">{form.email}</strong> with a
-            temporary password. Your 14-day free trial starts when your request
-            is approved.
+            We sent a confirmation to{" "}
+            <strong className="text-foreground">{form.email}</strong>. Our team
+            will review your pharmacy details and email you a temporary
+            password. Your free trial starts when your request is approved.
+          </p>
+          {chosenPlan && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              You told us you expect to need the{" "}
+              <strong className="text-foreground">{chosenPlan.name}</strong>{" "}
+              plan. You start on the free trial and can change plans at any
+              time.
+            </p>
+          )}
+          <p className="mt-3 text-sm text-muted-foreground">
+            Cannot find the email? Check your spam folder.
           </p>
           <Button variant="outline" asChild className="mt-8">
             <Link to="/">
@@ -96,9 +107,7 @@ export default function SignupRequest() {
       <h2 className="font-landing text-3xl font-extrabold tracking-tight">
         Start your free trial
       </h2>
-      <p className="mb-8 mt-2 text-muted-foreground">
-        14 days, up to 5 staff accounts and 2 branches. No payment details.
-      </p>
+      <p className="mb-8 mt-2 text-muted-foreground">{trialSummary(plans)}</p>
 
       <form onSubmit={handleSubmit} className="space-y-7">
         <div role="group" aria-labelledby="g-pharmacy" className="space-y-4">
@@ -207,41 +216,43 @@ export default function SignupRequest() {
           </div>
         </div>
 
-        <div role="group" aria-labelledby="g-plan" className="border-t pt-7">
-          <h3 id="g-plan" className="mb-1 font-landing text-base font-bold">
-            Plan you expect to need
-          </h3>
-          <p className="mb-3 text-sm text-muted-foreground">
-            Optional. You start on the free trial either way, and you can change
-            plans at any time.
-          </p>
-          <div
-            className="flex flex-wrap gap-2"
-            role="radiogroup"
-            aria-label="Plan you expect to need"
-          >
-            {[{ slug: "", name: "Not sure yet" }, ...paidPlans].map((p) => {
-              const selected = (chosenPlan?.slug ?? "") === p.slug;
-              return (
-                <button
-                  key={p.slug || "none"}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setChosen(p.slug || null)}
-                  className={cn(
-                    "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    selected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "bg-card text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {p.name}
-                </button>
-              );
-            })}
+        {paidPlans.length > 0 && (
+          <div role="group" aria-labelledby="g-plan" className="border-t pt-7">
+            <h3 id="g-plan" className="mb-1 font-landing text-base font-bold">
+              Plan you expect to need
+            </h3>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Optional. You start on the free trial either way, and you can
+              change plans at any time.
+            </p>
+            <div
+              className="flex flex-wrap gap-2"
+              role="radiogroup"
+              aria-label="Plan you expect to need"
+            >
+              {[{ slug: "", name: "Not sure yet" }, ...paidPlans].map((p) => {
+                const selected = (chosenPlan?.slug ?? "") === p.slug;
+                return (
+                  <button
+                    key={p.slug || "none"}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setChosen(p.slug || null)}
+                    className={cn(
+                      "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "bg-card text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {error && (
           <p

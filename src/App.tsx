@@ -24,6 +24,8 @@ import ManagerAlerts from "./pages/Manager/Alerts";
 import ManagerMedicines from "./pages/Manager/Medicines";
 
 import NotFound from "./pages/NotFound";
+import Branches from "./pages/Manager/Branches";
+import Billing from "./pages/Manager/Billing";
 
 const queryClient = new QueryClient();
 
@@ -42,7 +44,6 @@ const App = () => (
               <Route path="/signup" element={<SignupRequest />} />
             </Route>
 
-
             {/* MANAGER ROUTES */}
             <Route element={<ProtectedRoute allowedRole="MANAGER" />}>
               <Route path="/manager/dashboard" element={<ManagerDashboard />} />
@@ -52,6 +53,8 @@ const App = () => (
               <Route path="/manager/staff" element={<StaffManagement />} />
               <Route path="/manager/alerts" element={<ManagerAlerts />} />
               <Route path="/manager/medicines" element={<ManagerMedicines />} />
+              <Route path="/manager/branches" element={<Branches />} />
+              <Route path="/manager/billing" element={<Billing />} />
             </Route>
 
             {/* STAFF ROUTES */}
@@ -64,7 +67,6 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
-
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

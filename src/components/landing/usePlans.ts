@@ -1,8 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { fallbackPlans, type PublicPlan } from "./plans";
+import type { PublicPlan } from "./plans";
 
-/** Active plans from the API. Falls back to the built-in list if the API is unreachable. */
+/**
+ * The active plans the super admin has created. The list is empty until they create some,
+ * and when the API can not be reached, so every caller must handle an empty list.
+ */
 export function usePlans() {
   const query = useQuery({
     queryKey: ["public-plans"],
@@ -16,10 +19,11 @@ export function usePlans() {
     retry: 1,
   });
 
-  const live = !!query.data?.length;
+  const plans = query.data ?? [];
   return {
-    plans: live ? query.data! : fallbackPlans,
-    live,
+    plans,
+    live: plans.length > 0,
     isLoading: query.isLoading,
+    isError: query.isError,
   };
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FaArchive } from "react-icons/fa";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,11 +40,18 @@ export default function LandingNav() {
         aria-label="Main"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 lg:px-12"
       >
-        <a href="#top" className="flex items-center gap-2.5 text-white">
-          <FaArchive size={24} aria-hidden />
-          <span className="font-landing text-lg font-bold tracking-tight">
-            MedStock AI
-          </span>
+        <a
+          href="#top"
+          aria-label="MedStock AI, back to the top"
+          className="flex items-center"
+        >
+          <img
+            src="/logo-light.png"
+            alt="MedStock AI"
+            width={158}
+            height={34}
+            className="h-8 w-auto"
+          />
         </a>
 
         <ul className="hidden items-center gap-8 md:flex">

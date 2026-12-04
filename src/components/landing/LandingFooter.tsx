@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { FaArchive } from "react-icons/fa";
 import { CONTACT_EMAIL } from "./plans";
 
 export default function LandingFooter() {
@@ -7,12 +6,13 @@ export default function LandingFooter() {
     <footer className="bg-[hsl(204_58%_9%)] text-white/70">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-12">
         <div>
-          <div className="flex items-center gap-2.5 text-white">
-            <FaArchive size={22} aria-hidden />
-            <span className="font-landing text-lg font-bold tracking-tight">
-              MedStock AI
-            </span>
-          </div>
+          <img
+            src="/logo-light.png"
+            alt="MedStock AI"
+            width={158}
+            height={34}
+            className="h-8 w-auto"
+          />
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
             Pharmacy inventory software, built in Kigali for pharmacies and
             clinics.

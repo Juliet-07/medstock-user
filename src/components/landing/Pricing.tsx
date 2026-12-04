@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   AI_FEATURE,
+  CONTACT_EMAIL,
+  trialDays,
   yearlySavingsLabel,
   type Billing,
   type Currency,
@@ -173,7 +175,7 @@ function PlanCard({
 }
 
 export default function Pricing() {
-  const { plans } = usePlans();
+  const { plans, isLoading } = usePlans();
   const [currency, setCurrency] = useState<Currency>("usd");
   const [billing, setBilling] = useState<Billing>("monthly");
   const savings = yearlySavingsLabel(plans);
@@ -186,44 +188,83 @@ export default function Pricing() {
             Start free. Pick a plan when you are ready.
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            Every pharmacy gets 14 days to try MedStock AI with its own team.
+            {plans.some((p) => p.isTrial)
+              ? `Every pharmacy gets ${trialDays(plans)} days to try MedStock AI with its own team. `
+              : "Every pharmacy starts with a free trial. "}
             Every plan includes AI-enhanced forecasting.
           </p>
         </div>
 
-        <div className="mt-9 flex flex-wrap items-center gap-4">
-          {savings && (
-            <Toggle<Billing>
-              label="Billing period"
-              value={billing}
-              onChange={setBilling}
-              options={[
-                { value: "monthly", label: "Monthly" },
-                { value: "yearly", label: `Yearly · ${savings}` },
-              ]}
-            />
-          )}
-          <Toggle<Currency>
-            label="Currency"
-            value={currency}
-            onChange={setCurrency}
-            options={[
-              { value: "usd", label: "USD" },
-              { value: "rwf", label: "RWF" },
-            ]}
-          />
-        </div>
+        {plans.length === 0 ? (
+          <div className="mt-12 max-w-2xl rounded-2xl border border-dashed bg-card p-8">
+            {isLoading ? (
+              <p className="text-muted-foreground" role="status">
+                Loading plans…
+              </p>
+            ) : (
+              <>
+                <h3 className="font-landing text-xl font-bold">
+                  Pricing is being finalised
+                </h3>
+                <p className="mt-2 text-muted-foreground">
+                  Start your free trial now. We will show you the plans before
+                  it ends, or write to{" "}
+                  <a
+                    className="font-medium text-primary hover:underline"
+                    href={`mailto:${CONTACT_EMAIL}`}
+                  >
+                    {CONTACT_EMAIL}
+                  </a>{" "}
+                  and we will talk you through them.
+                </p>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="warning"
+                  className="mt-5 font-semibold"
+                >
+                  <Link to="/signup">Start free trial</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              {savings && (
+                <Toggle<Billing>
+                  label="Billing period"
+                  value={billing}
+                  onChange={setBilling}
+                  options={[
+                    { value: "monthly", label: "Monthly" },
+                    { value: "yearly", label: `Yearly · ${savings}` },
+                  ]}
+                />
+              )}
+              <Toggle<Currency>
+                label="Currency"
+                value={currency}
+                onChange={setCurrency}
+                options={[
+                  { value: "usd", label: "USD" },
+                  { value: "rwf", label: "RWF" },
+                ]}
+              />
+            </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {plans.map((p) => (
-            <PlanCard
-              key={p.id}
-              plan={p}
-              currency={currency}
-              billing={billing}
-            />
-          ))}
-        </div>
+            <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+              {plans.map((p) => (
+                <PlanCard
+                  key={p.id}
+                  plan={p}
+                  currency={currency}
+                  billing={billing}
+                />
+              ))}
+            </div>
+          </>
+        )}
 
         <p className="mt-10 max-w-2xl text-sm text-muted-foreground">
           No card needed. When you choose a plan we email you an invoice, and
