@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* Fonts (Inter and Bricolage Grotesque) are loaded from index.html. */
 
 @layer base {
   :root {
@@ -51,11 +51,25 @@
     --sidebar-border: 204 50% 28%;
     --sidebar-ring: 204 51% 45%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(204, 51%, 34%), hsl(204, 54%, 25%));
-    --gradient-hero: linear-gradient(135deg, hsl(204, 54%, 25%), hsl(204, 55%, 18%));
-    --gradient-card: linear-gradient(145deg, hsl(0, 0%, 100%), hsl(214, 20%, 97%));
-    --shadow-card: 0 1px 3px hsl(204 51% 34% / 0.06), 0 4px 12px hsl(204 51% 34% / 0.04);
-    --shadow-elevated: 0 4px 16px hsl(204 51% 34% / 0.08), 0 12px 32px hsl(204 51% 34% / 0.06);
+    --gradient-primary: linear-gradient(
+      135deg,
+      hsl(204, 51%, 34%),
+      hsl(204, 54%, 25%)
+    );
+    --gradient-hero: linear-gradient(
+      135deg,
+      hsl(204, 54%, 25%),
+      hsl(204, 55%, 18%)
+    );
+    --gradient-card: linear-gradient(
+      145deg,
+      hsl(0, 0%, 100%),
+      hsl(214, 20%, 97%)
+    );
+    --shadow-card:
+      0 1px 3px hsl(204 51% 34% / 0.06), 0 4px 12px hsl(204 51% 34% / 0.04);
+    --shadow-elevated:
+      0 4px 16px hsl(204 51% 34% / 0.08), 0 12px 32px hsl(204 51% 34% / 0.06);
   }
 
   .dark {
@@ -111,11 +125,27 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: "Inter", system-ui, sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Inter', system-ui, sans-serif;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  /* Smooth anchor scrolling for the landing page nav links */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
