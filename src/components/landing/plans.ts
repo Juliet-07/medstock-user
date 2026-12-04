@@ -1,9 +1,9 @@
 /**
- * Pricing and plan details for the landing page. Everything the pricing section
- * shows comes from this file, so you can change a price or a limit here and nowhere else.
+ * Plan details for the website pricing section and the sign-up form.
  *
- * Prices are proposals, set against an exchange rate of about 1 USD = 1,474 RWF
- * (Wise mid-market rate, December 2026). Plan limits are NOT enforced by the backend yet.
+ * The real plans come from the API (GET /plans), which the super admin edits from the
+ * Plans page. The list below is only a fallback, shown if the API can not be reached.
+ * Keep it in step with the default plans in the backend (default-plans.ts).
  */
 
 // TODO: replace with the real contact address before publishing.
@@ -12,79 +12,130 @@ export const CONTACT_EMAIL = "hello@medstock.ai";
 export type Currency = "usd" | "rwf";
 export type Billing = "monthly" | "yearly";
 
-export interface PlanFeature {
-  text: string;
-  /** Shown with a "Soon" tag. Use it for anything not built yet. */
-  soon?: boolean;
-}
+export const AI_FEATURE = "AI-enhanced forecasting";
 
-export interface Plan {
-  id: "starter" | "professional" | "network";
+export interface PublicPlan {
+  id: string;
   name: string;
+  slug: string;
   tagline: string;
-  /** null means "talk to us" */
-  price: Record<Currency, Record<Billing, number>> | null;
-  highlighted?: boolean;
-  cta: string;
-  features: PlanFeature[];
+  isTrial: boolean;
+  isCustom: boolean;
+  trialDays: number | null;
+  pricing: Record<Currency, Record<Billing, number>>;
+  limits: {
+    maxStaff: number | null;
+    maxBranches: number | null;
+    maxMedicines: number | null;
+  };
+  features: string[];
+  highlighted: boolean;
 }
 
-/** Yearly billing = 10 months for the price of 12 (two months free). */
-export const YEARLY_DISCOUNT_LABEL = "2 months free";
+const free = { usd: { monthly: 0, yearly: 0 }, rwf: { monthly: 0, yearly: 0 } };
 
-export const plans: Plan[] = [
+export const fallbackPlans: PublicPlan[] = [
+  {
+    id: "free-trial",
+    name: "Free trial",
+    slug: "free-trial",
+    tagline: "Try everything for 14 days. No payment needed.",
+    isTrial: true,
+    isCustom: false,
+    trialDays: 14,
+    pricing: free,
+    limits: { maxStaff: 5, maxBranches: 2, maxMedicines: null },
+    features: [
+      AI_FEATURE,
+      "14 days, no payment details",
+      "Up to 5 staff accounts",
+      "Up to 2 branches",
+      "Unlimited medicines",
+      "Alerts, analytics and approvals",
+    ],
+    highlighted: false,
+  },
   {
     id: "starter",
     name: "Starter",
+    slug: "starter",
     tagline: "For a single pharmacy getting its stock under control.",
-    price: {
+    isTrial: false,
+    isCustom: false,
+    trialDays: null,
+    pricing: {
       usd: { monthly: 19, yearly: 190 },
       rwf: { monthly: 28000, yearly: 280000 },
     },
-    cta: "Request access",
+    limits: { maxStaff: 3, maxBranches: 1, maxMedicines: 300 },
     features: [
-      { text: "1 pharmacy" },
-      { text: "Up to 3 staff accounts" },
-      { text: "Up to 300 medicines" },
-      { text: "Approval workflow for new medicines" },
-      { text: "All six alert types" },
-      { text: "Fast and slow mover analytics" },
-      { text: "Email support" },
+      AI_FEATURE,
+      "1 branch",
+      "Up to 3 staff accounts",
+      "Up to 300 medicines",
+      "Approval workflow for new medicines",
+      "All six alert types",
+      "Fast and slow mover analytics",
+      "Email support",
     ],
+    highlighted: false,
   },
   {
     id: "professional",
     name: "Professional",
+    slug: "professional",
     tagline: "For busy pharmacies that depend on accurate stock.",
-    price: {
+    isTrial: false,
+    isCustom: false,
+    trialDays: null,
+    pricing: {
       usd: { monthly: 49, yearly: 490 },
       rwf: { monthly: 72000, yearly: 720000 },
     },
-    highlighted: true,
-    cta: "Request access",
+    limits: { maxStaff: 10, maxBranches: 2, maxMedicines: null },
     features: [
-      { text: "Everything in Starter" },
-      { text: "Up to 15 staff accounts" },
-      { text: "Unlimited medicines" },
-      { text: "Demand forecasting with reorder advice" },
-      { text: "Full stock movement history" },
-      { text: "Priority support" },
-      { text: "AI-enhanced forecasting", soon: true },
+      AI_FEATURE,
+      "Everything in Starter",
+      "Up to 10 staff accounts",
+      "Up to 2 branches",
+      "Unlimited medicines",
+      "Demand forecasting with reorder advice",
+      "Full stock movement history",
+      "Priority support",
     ],
+    highlighted: true,
   },
   {
     id: "network",
     name: "Network",
+    slug: "network",
     tagline: "For groups of pharmacies and clinics.",
-    price: null,
-    cta: "Talk to us",
+    isTrial: false,
+    isCustom: true,
+    trialDays: null,
+    pricing: free,
+    limits: { maxStaff: null, maxBranches: null, maxMedicines: null },
     features: [
-      { text: "Everything in Professional" },
-      { text: "Unlimited staff accounts" },
-      { text: "Guided onboarding and staff training" },
-      { text: "A dedicated support contact" },
-      { text: "Multi-branch management", soon: true },
-      { text: "API and integrations", soon: true },
+      AI_FEATURE,
+      "Everything in Professional",
+      "Staff and branches sized to your group",
+      "Guided onboarding and staff training",
+      "A dedicated support contact",
     ],
+    highlighted: false,
   },
 ];
+
+/** "2 months free" when yearly billing is cheaper than twelve months, otherwise null. */
+export function yearlySavingsLabel(plans: PublicPlan[]): string | null {
+  const priced = plans.filter(
+    (p) => !p.isTrial && !p.isCustom && p.pricing.usd.monthly > 0,
+  );
+  if (!priced.length) return null;
+  const monthsFree = Math.min(
+    ...priced.map((p) =>
+      Math.round(12 - p.pricing.usd.yearly / p.pricing.usd.monthly),
+    ),
+  );
+  return monthsFree > 0 ? `${monthsFree} months free` : null;
+}

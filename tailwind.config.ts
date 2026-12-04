@@ -41,6 +41,8 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        // The deep navy used on the landing, login and sign-up pages.
+        ink: "hsl(204 56% 12%)",
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",

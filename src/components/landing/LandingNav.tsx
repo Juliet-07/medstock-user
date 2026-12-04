@@ -3,7 +3,13 @@ import { Link } from "react-router-dom";
 import { FaArchive } from "react-icons/fa";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -26,8 +32,9 @@ export default function LandingNav() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300",
-        scrolled ? "bg-[hsl(204_56%_12%)]/95 shadow-lg backdrop-blur" : "bg-transparent",
+        // Always a solid background, so the menu stays readable over light sections.
+        "fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-ink transition-shadow duration-300",
+        scrolled && "shadow-lg shadow-black/20",
       )}
     >
       <nav
@@ -36,13 +43,18 @@ export default function LandingNav() {
       >
         <a href="#top" className="flex items-center gap-2.5 text-white">
           <FaArchive size={24} aria-hidden />
-          <span className="font-landing text-lg font-bold tracking-tight">MedStock AI</span>
+          <span className="font-landing text-lg font-bold tracking-tight">
+            MedStock AI
+          </span>
         </a>
 
         <ul className="hidden items-center gap-8 md:flex">
           {navLinks.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="text-sm text-white/75 transition-colors hover:text-white">
+              <a
+                href={l.href}
+                className="text-sm text-white/75 transition-colors hover:text-white"
+              >
                 {l.label}
               </a>
             </li>
@@ -58,7 +70,7 @@ export default function LandingNav() {
             <Link to="/login">Log in</Link>
           </Button>
           <Button variant="warning" asChild className="font-semibold">
-            <Link to="/signup">Request access</Link>
+            <Link to="/signup">Start free trial</Link>
           </Button>
         </div>
 
@@ -73,7 +85,10 @@ export default function LandingNav() {
               <Menu className="!size-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-72 border-white/10 bg-[hsl(204_56%_12%)] text-white">
+          <SheetContent
+            side="right"
+            className="w-72 border-white/10 bg-ink text-white"
+          >
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <ul className="mt-10 space-y-1">
               {navLinks.map((l) => (
@@ -90,8 +105,12 @@ export default function LandingNav() {
               ))}
             </ul>
             <div className="mt-8 space-y-3 border-t border-white/10 pt-6">
-              <Button variant="warning" asChild className="w-full font-semibold">
-                <Link to="/signup">Request access</Link>
+              <Button
+                variant="warning"
+                asChild
+                className="w-full font-semibold"
+              >
+                <Link to="/signup">Start free trial</Link>
               </Button>
               <Button
                 variant="outline"

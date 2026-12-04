@@ -58,11 +58,15 @@ const chip: Record<string, string> = {
 };
 
 // Staggered like labels clipped along a shelf rail. Only applied on wide screens.
-const shelfOffset = ["lg:-translate-x-4 lg:-rotate-1", "lg:translate-x-6 lg:rotate-[0.6deg]", "lg:-translate-x-1 lg:-rotate-[0.4deg]"];
+const shelfOffset = [
+  "lg:-translate-x-4 lg:-rotate-1",
+  "lg:translate-x-6 lg:rotate-[0.6deg]",
+  "lg:-translate-x-1 lg:-rotate-[0.4deg]",
+];
 
 export default function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden bg-[hsl(204_56%_12%)] text-white">
+    <section id="top" className="relative overflow-hidden bg-ink text-white">
       {/* Dot grid, like the cells of a blister pack */}
       <div
         aria-hidden
@@ -75,14 +79,19 @@ export default function Hero() {
             Know what's on your shelf before it runs out or expires.
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
-            MedStock AI tracks every batch, warns your team about low and expiring medicines, and
-            shows what to reorder. Staff record stock, managers approve it, and every change leaves
-            a trail.
+            MedStock AI tracks every batch, warns your team about low and
+            expiring medicines, and shows what to reorder. Staff record stock,
+            managers approve it, and every change leaves a trail.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button variant="warning" size="xl" asChild className="sm:min-w-[210px]">
-              <Link to="/signup">Request access</Link>
+            <Button
+              variant="warning"
+              size="xl"
+              asChild
+              className="sm:min-w-[210px]"
+            >
+              <Link to="/signup">Start free trial</Link>
             </Button>
             <Button
               size="xl"
@@ -95,7 +104,8 @@ export default function Hero() {
           </div>
 
           <p className="mt-5 text-sm text-white/55">
-            Requesting access is free. Our team reviews every pharmacy before it goes live.
+            14 days free, no payment details. Our team reviews every pharmacy
+            before its trial starts.
           </p>
         </div>
 
@@ -103,7 +113,10 @@ export default function Hero() {
         <div className="mx-auto w-full max-w-md lg:max-w-none">
           <div className="space-y-4">
             {labels.map((l, i) => (
-              <div key={l.name} className={cn("transition-transform", shelfOffset[i])}>
+              <div
+                key={l.name}
+                className={cn("transition-transform", shelfOffset[i])}
+              >
                 <div
                   className="motion-safe:animate-label-in"
                   style={{ animationDelay: `${250 + i * 170}ms` }}
@@ -116,11 +129,18 @@ export default function Hero() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <p className="font-semibold leading-tight">{l.name}</p>
-                      <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium", chip[l.tone])}>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                          chip[l.tone],
+                        )}
+                      >
                         {l.status}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">{l.detail}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {l.detail}
+                    </p>
                     <div className="mt-4 flex items-end justify-between gap-4">
                       <CellBar
                         value={l.qty}
@@ -152,13 +172,16 @@ export default function Hero() {
               <div>
                 <p className="text-sm font-semibold">Low stock alert</p>
                 <p className="mt-0.5 text-sm leading-snug text-white/70">
-                  Amoxicillin 250mg is below its minimum of 25 capsules. 18 left.
+                  Amoxicillin 250mg is below its minimum of 25 capsules. 18
+                  left.
                 </p>
               </div>
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-white/45 lg:text-left">Sample data</p>
+          <p className="mt-6 text-center text-xs text-white/45 lg:text-left">
+            Sample data
+          </p>
         </div>
       </div>
     </section>

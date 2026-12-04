@@ -9,28 +9,55 @@ export default function LandingFooter() {
         <div>
           <div className="flex items-center gap-2.5 text-white">
             <FaArchive size={22} aria-hidden />
-            <span className="font-landing text-lg font-bold tracking-tight">MedStock AI</span>
+            <span className="font-landing text-lg font-bold tracking-tight">
+              MedStock AI
+            </span>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            Pharmacy inventory software, built in Kigali for pharmacies and clinics.
+            Pharmacy inventory software, built in Kigali for pharmacies and
+            clinics.
           </p>
         </div>
 
         <nav aria-label="Product">
           <h2 className="text-sm font-semibold text-white">Product</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><a href="#features" className="hover:text-white">Features</a></li>
-            <li><a href="#how-it-works" className="hover:text-white">How it works</a></li>
-            <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
-            <li><a href="#faq" className="hover:text-white">FAQ</a></li>
+            <li>
+              <a href="#features" className="hover:text-white">
+                Features
+              </a>
+            </li>
+            <li>
+              <a href="#how-it-works" className="hover:text-white">
+                How it works
+              </a>
+            </li>
+            <li>
+              <a href="#pricing" className="hover:text-white">
+                Pricing
+              </a>
+            </li>
+            <li>
+              <a href="#faq" className="hover:text-white">
+                FAQ
+              </a>
+            </li>
           </ul>
         </nav>
 
         <nav aria-label="Account">
           <h2 className="text-sm font-semibold text-white">Account</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link to="/login" className="hover:text-white">Log in</Link></li>
-            <li><Link to="/signup" className="hover:text-white">Request access</Link></li>
+            <li>
+              <Link to="/login" className="hover:text-white">
+                Log in
+              </Link>
+            </li>
+            <li>
+              <Link to="/signup" className="hover:text-white">
+                Start free trial
+              </Link>
+            </li>
           </ul>
         </nav>
 

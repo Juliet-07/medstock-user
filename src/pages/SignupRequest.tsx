@@ -1,179 +1,274 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import axios from "axios";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Pill, ArrowLeft, CheckCircle2 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import AuthShell from "@/components/auth/AuthShell";
+import TrialTimeline from "@/components/auth/TrialTimeline";
+import { usePlans } from "@/components/landing/usePlans";
+import { parseApiError } from "@/lib/apiError";
+import { cn } from "@/lib/utils";
+
+const initialValues = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  pharmacyName: "",
+  pharmacyLocation: "",
+  pharmacyContactEmail: "",
+  pharmacyContactPhone: "",
+};
 
 export default function SignupRequest() {
   const apiURL = import.meta.env.VITE_REACT_APP_BASE_URL;
-  const { toast } = useToast();
-  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { plans, live } = usePlans();
+
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState(initialValues);
+  const [chosen, setChosen] = useState<string | null>(params.get("plan"));
 
-  const initialValues = {
-    firstName: "",
-    lastName: "",
-    email: "",
-    pharmacyName: "",
-    pharmacyLocation: "",
-    pharmacyContactEmail: "",
-    pharmacyContactPhone: "",
-  };
+  // Everyone starts on the free trial. The plan chosen here only tells us what to offer when the trial ends.
+  const paidPlans = plans.filter((p) => !p.isTrial);
+  const chosenPlan = paidPlans.find((p) => p.slug === chosen) ?? null;
 
-  const [register, setRegister] = useState(initialValues);
-  const { firstName, lastName, email, pharmacyName, pharmacyContactEmail, pharmacyContactPhone, pharmacyLocation } = register;
-
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setRegister((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (error) setError(null);
   };
 
-  const handleSendRequest = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
-    axios
-      .post(`${apiURL}/auth/manager/register`, register)
-      .then((response) => {
-        if (response.status === 201) {
-          toast({
-            variant: "default",
-            title: "Registration Successful!",
-            description: "Your request has been sent, waiting for approval.",
-          });
-          setRegister(initialValues);
-          setSubmitted(true);
-        }
-      })
-      .catch((error) => {
-        console.error(error);
-        toast({
-          variant: "destructive",
-          title: "Registration Failed",
-          description: "There was an error submitting your request. Please try again.",
-        });
-      })
-      .finally(() => {
-        setLoading(false);
+    setError(null);
+    try {
+      await axios.post(`${apiURL}/auth/manager/register`, {
+        ...form,
+        // The built-in fallback plans have no real ids, so only send a choice when the plans came from the API.
+        ...(live && chosenPlan ? { intendedPlanId: chosenPlan.id } : {}),
       });
+      setSubmitted(true);
+    } catch (err) {
+      const { message } = parseApiError(
+        err,
+        "We could not send your request. Please try again.",
+      );
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="max-w-md text-center animate-fade-in">
-          <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-6">
-            <CheckCircle2 className="w-8 h-8 text-success" />
+      <AuthShell aside={<TrialTimeline />}>
+        <div className="animate-fade-in" role="status">
+          <div className="mb-6 flex size-14 items-center justify-center rounded-full bg-success/15">
+            <CheckCircle2 className="size-7 text-success" aria-hidden />
           </div>
-          <h2 className="font-display text-2xl font-bold text-foreground mb-3">Request submitted!</h2>
-          <p className="text-muted-foreground mb-8">
-            Your pharmacy access request has been submitted and is awaiting approval. We'll notify you via email once it's reviewed.
+          <h2 className="font-landing text-3xl font-extrabold tracking-tight">
+            Request received
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Our team will review your pharmacy details and email{" "}
+            <strong className="text-foreground">{form.email}</strong> with a
+            temporary password. Your 14-day free trial starts when your request
+            is approved.
           </p>
-          <Button variant="outline" asChild>
+          <Button variant="outline" asChild className="mt-8">
             <Link to="/">
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="mr-2 size-4" aria-hidden />
               Back to home
             </Link>
           </Button>
         </div>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex">
-      {/* Left panel */}
-      <div className="hidden lg:flex lg:w-1/2 gradient-hero items-center justify-center p-12">
-        <div className="max-w-md text-primary-foreground">
-          <div className="w-14 h-14 rounded-xl gradient-primary flex items-center justify-center mb-8">
-            <Pill className="w-7 h-7 text-primary-foreground" />
+    <AuthShell aside={<TrialTimeline />}>
+      <h2 className="font-landing text-3xl font-extrabold tracking-tight">
+        Start your free trial
+      </h2>
+      <p className="mb-8 mt-2 text-muted-foreground">
+        14 days, up to 5 staff accounts and 2 branches. No payment details.
+      </p>
+
+      <form onSubmit={handleSubmit} className="space-y-7">
+        <div role="group" aria-labelledby="g-pharmacy" className="space-y-4">
+          <h3 id="g-pharmacy" className="font-landing text-base font-bold">
+            Your pharmacy
+          </h3>
+          <div className="space-y-2">
+            <Label htmlFor="pharmacyName">Pharmacy name</Label>
+            <Input
+              id="pharmacyName"
+              name="pharmacyName"
+              placeholder="PharmaCare Plus"
+              value={form.pharmacyName}
+              onChange={handleChange}
+              required
+            />
           </div>
-          <h1 className="font-display text-4xl font-extrabold mb-4">Join MedStock AI</h1>
-          <p className="text-primary-foreground/60 text-lg">
-            Submit your pharmacy details to get started. Our team will review and approve your request.
-          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="pharmacyContactEmail">Pharmacy email</Label>
+              <Input
+                id="pharmacyContactEmail"
+                name="pharmacyContactEmail"
+                type="email"
+                placeholder="info@pharmacy.com"
+                value={form.pharmacyContactEmail}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pharmacyContactPhone">Pharmacy phone</Label>
+              <Input
+                id="pharmacyContactPhone"
+                name="pharmacyContactPhone"
+                type="tel"
+                placeholder="+250 788 000 000"
+                value={form.pharmacyContactPhone}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="pharmacyLocation">Location</Label>
+            <Input
+              id="pharmacyLocation"
+              name="pharmacyLocation"
+              placeholder="KG 7 Ave, Kigali"
+              value={form.pharmacyLocation}
+              onChange={handleChange}
+              required
+            />
+          </div>
         </div>
-      </div>
 
-      {/* Right panel */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-md">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors"
+        <div
+          role="group"
+          aria-labelledby="g-manager"
+          className="space-y-4 border-t pt-7"
+        >
+          <h3 id="g-manager" className="font-landing text-base font-bold">
+            Manager account
+          </h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="firstName">First name</Label>
+              <Input
+                id="firstName"
+                name="firstName"
+                autoComplete="given-name"
+                placeholder="Jane"
+                value={form.firstName}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Last name</Label>
+              <Input
+                id="lastName"
+                name="lastName"
+                autoComplete="family-name"
+                placeholder="Smith"
+                value={form.lastName}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="email">Your email</Label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="jane@pharmacy.com"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+            <p className="text-xs text-muted-foreground">
+              We send your temporary password here after approval.
+            </p>
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="g-plan" className="border-t pt-7">
+          <h3 id="g-plan" className="mb-1 font-landing text-base font-bold">
+            Plan you expect to need
+          </h3>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Optional. You start on the free trial either way, and you can change
+            plans at any time.
+          </p>
+          <div
+            className="flex flex-wrap gap-2"
+            role="radiogroup"
+            aria-label="Plan you expect to need"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to home
-          </Link>
-
-          <h2 className="font-display text-2xl font-bold text-foreground mb-2">Manager Registration</h2>
-          <p className="text-muted-foreground text-sm mb-8">
-            Fill in your pharmacy and manager details below.
-          </p>
-
-          {/* ✅ Using native onSubmit — no react-hook-form wrapper */}
-          <form onSubmit={handleSendRequest} className="space-y-6">
-            <div>
-              <h3 className="font-display font-semibold text-sm text-foreground mb-3">Pharmacy Details</h3>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="pharmacyName">Pharmacy Name *</Label>
-                  <Input id="pharmacyName" placeholder="PharmaCare Plus" name="pharmacyName" value={pharmacyName} onChange={handleChange} required />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <Label htmlFor="pharmacyContactEmail">Contact Email *</Label>
-                    <Input id="pharmacyContactEmail" type="email" placeholder="info@pharmacy.com" name="pharmacyContactEmail" value={pharmacyContactEmail} onChange={handleChange} required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="pharmacyContactPhone">Contact Phone *</Label>
-                    <Input id="pharmacyContactPhone" type="tel" placeholder="+1 234 567 890" name="pharmacyContactPhone" value={pharmacyContactPhone} onChange={handleChange} required />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="pharmacyLocation">Location *</Label>
-                  <Input id="pharmacyLocation" placeholder="123 Medical Ave, City" name="pharmacyLocation" value={pharmacyLocation} onChange={handleChange} required />
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t pt-6">
-              <h3 className="font-display font-semibold text-sm text-foreground mb-3">Manager Details</h3>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name *</Label> {/* ✅ fixed duplicate id */}
-                    <Input id="firstName" placeholder="Jane" name="firstName" value={firstName} onChange={handleChange} required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name *</Label> {/* ✅ fixed duplicate id */}
-                    <Input id="lastName" placeholder="Smith" name="lastName" value={lastName} onChange={handleChange} required />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
-                  <Input id="email" type="email" placeholder="jane@pharmacy.com" name="email" value={email} onChange={handleChange} required />
-                </div>
-              </div>
-            </div>
-
-            <Button type="submit" className="w-full" size="lg" disabled={loading}>
-              {loading ? "Submitting..." : "Submit Request"}
-            </Button>
-          </form>
-
-          <p className="text-sm text-muted-foreground text-center mt-6">
-            Already have access?{" "}
-            <Link to="/login" className="text-primary font-medium hover:underline">
-              Sign in
-            </Link>
-          </p>
+            {[{ slug: "", name: "Not sure yet" }, ...paidPlans].map((p) => {
+              const selected = (chosenPlan?.slug ?? "") === p.slug;
+              return (
+                <button
+                  key={p.slug || "none"}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setChosen(p.slug || null)}
+                  className={cn(
+                    "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    selected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-card text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          variant="warning"
+          size="lg"
+          className="w-full font-semibold"
+          disabled={loading}
+        >
+          {loading ? "Sending…" : "Request free trial"}
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        Already have access?{" "}
+        <Link to="/login" className="font-medium text-primary hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

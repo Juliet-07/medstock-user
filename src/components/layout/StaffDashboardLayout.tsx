@@ -16,6 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import NotificationBell from "@/components/billing/NotificationBell";
+import SubscriptionBanner from "@/components/billing/SubscriptionBanner";
 
 interface NavItem {
   label: string;
@@ -55,7 +57,7 @@ export default function StaffDashboardLayout({
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 w-64 bg-sidebar text-sidebar-foreground flex flex-col transition-transform duration-300 lg:translate-x-0 lg:static",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="p-5 flex items-center gap-3 border-b border-sidebar-border">
@@ -63,8 +65,13 @@ export default function StaffDashboardLayout({
             <Pill className="w-5 h-5 text-primary-foreground" />
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="font-display font-bold text-sm truncate text-sidebar-foreground">MedStock AI</h2>
-            <p className="text-xs text-sidebar-foreground/60 truncate">  {user?.pharmacy?.name ?? "PharmaCare Plus"}</p>
+            <h2 className="font-display font-bold text-sm truncate text-sidebar-foreground">
+              MedStock AI
+            </h2>
+            <p className="text-xs text-sidebar-foreground/60 truncate">
+              {" "}
+              {user?.pharmacy?.name ?? "PharmaCare Plus"}
+            </p>
           </div>
           <Button
             variant="ghost"
@@ -88,7 +95,7 @@ export default function StaffDashboardLayout({
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
                   isActive
                     ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                 )}
               >
                 <item.icon className="w-4.5 h-4.5 shrink-0" />
@@ -105,7 +112,10 @@ export default function StaffDashboardLayout({
               {user ? `${user.firstName[0]}${user.lastName[0]}` : "?"}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate text-sidebar-foreground"> {user ? `${user.firstName} ${user.lastName}` : "Unknown"}</p>
+              <p className="text-sm font-medium truncate text-sidebar-foreground">
+                {" "}
+                {user ? `${user.firstName} ${user.lastName}` : "Unknown"}
+              </p>
               <p className="text-xs capitalize text-sidebar-foreground/60">
                 {user?.role?.toLowerCase() ?? "Staff"}
               </p>
@@ -137,13 +147,13 @@ export default function StaffDashboardLayout({
             <Menu className="w-5 h-5" />
           </Button>
           <div className="flex-1" />
+          <NotificationBell />
           {/* <span className="text-xs font-medium text-muted-foreground bg-accent px-3 py-1.5 rounded-full capitalize">
             {role}
           </span> */}
         </header>
-        <main className="flex-1 p-4 lg:p-6 overflow-y-auto">
-          {children}
-        </main>
+        <SubscriptionBanner />
+        <main className="flex-1 p-4 lg:p-6 overflow-y-auto">{children}</main>
       </div>
     </div>
   );
